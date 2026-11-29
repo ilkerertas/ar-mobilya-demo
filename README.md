@@ -31,7 +31,7 @@ Bilgisayarda bakmak için `python3 -m http.server 8080` yeterli. 3D görünüm �
 
 - **iPhone:** Linki Safari'de aç, "Odanda gör"e dokun. Ürün AR Quick Look'ta açılır; iPhone'un istediği USDZ dosyası tarayıcıda, seçili renkle üretilir.
 - **Android:** Chrome'da aç, "Odanda gör"e dokun. ARCore destekli telefonda kamera sayfanın içinde açılır (WebXR).
-- **ARCore'u olmayan Android telefonlar** (Play Store'da "Google Play Services for AR" görünmüyorsa telefon ARCore desteklemiyor): Sayfa bunu yazar ve "Kamerada gör" butonunu gösterir. Bu basit modda kamera açılır, ürün görüntünün üstünde durur; döndürüp büyütebilir, taşıyabilirsin ama ürün zemine sabitlenmez ve boyutu göz kararıdır.
+- **ARCore'u olmayan Android telefonlar** (Play Store'da "Google Play Services for AR" görünmüyorsa telefon ARCore desteklemiyor): Sayfa bunu yazar ve "Kamerada gör" butonunu gösterir. Chrome bazı ARCore'suz telefonlarda AR destekleniyormuş gibi davranabiliyor; o durumda "Odanda gör"e dokununca AR başlatılamaz ve sayfa kendiliğinden kamera moduna geçer. Bu basit modda kamera açılır, ürün görüntünün üstünde durur; döndürüp büyütebilir, taşıyabilirsin ama ürün zemine sabitlenmez ve boyutu göz kararıdır.
 - Uygulama içi tarayıcılarda (bir mesajlaşma uygulamasının içinden açılan sayfalar gibi) AR çalışmayabilir. Linki Safari'de ya da Chrome'da aç.
 - Ürünler gerçek boyutunda yerleşir, büyütüp küçültme kapalıdır (`ar-scale="fixed"`).
 

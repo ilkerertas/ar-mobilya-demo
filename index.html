@@ -451,9 +451,17 @@ footer a{color:inherit}
     dt = setTimeout(draw, 160);
   });
   mv.addEventListener('error', () => toast('Model yüklenemedi. Bağlantını kontrol edip tekrar dene.'));
+  // Chrome can report AR support on phones without ARCore; the real test is starting the session.
   mv.addEventListener('ar-status', (e) => {
-    if (e.detail.status === 'failed') {
-      toast(isAndroid ? 'AR başlatılamadı. Chrome ve Google Play Hizmetleri (AR) güncel mi?' : 'AR başlatılamadı.');
+    if (e.detail.status !== 'failed') return;
+    if (isAndroid && mode === 'webxr') {
+      mode = 'android-noar';
+      mv.removeAttribute('ar');
+      updateStatus();
+      toast('Bu telefonda gerçek AR başlatılamadı, basit kamera moduna geçildi.');
+      if (canCam) openCam();
+    } else {
+      toast('AR başlatılamadı.');
     }
   });
   const ro = new ResizeObserver(() => requestAnimationFrame(draw));
@@ -545,6 +553,9 @@ footer a{color:inherit}
     select(location.hash.slice(1), true);
     updateStatus();
     mode = await decideMode();
+    // Android: WebXR only. If it fails we switch to the camera mode instead of bouncing into Scene Viewer,
+    // which closes at once on phones without ARCore.
+    if (mode === 'webxr') mv.setAttribute('ar-modes', 'webxr');
     if (mode === 'webxr' || mode === 'ios') mv.setAttribute('ar', '');
     updateStatus();
     setTimeout(updateStatus, 2500);
