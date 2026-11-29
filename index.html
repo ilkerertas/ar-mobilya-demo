@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AR Mobilya Demo</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+/* VOICE everyday: a showroom tool for trying a piece of furniture at home
+   IDEA a furniture catalogue spec sheet: the product on a studio sweep, bracketed by its measurements
+   PICTURE the live 3D product on a plaster-coloured sweep with width, depth and height lines drawn on it
+   COLOUR white ground, plaster sweep, warm ink, one cobalt for the single action (AR)
+   TYPE Hanken Grotesk 700 for titles and figures, 400/500 for text
+   LAYOUT laptop: viewer 1.55fr | spec panel 1fr, product row beneath; phone: title, viewer, panel, product row */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1b19;--muted:#5e5852;--line:#e4ded6;--stage:#ece6de;--stage-2:#d6ccbf;--panel:#f6f3ef;--accent:#2343d6;--on-accent:#fff;--chip:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#141312;--ink:#f1ede7;--muted:#aaa39a;--line:#36322e;--stage:#2c2926;--stage-2:#1b1917;--panel:#1d1b19;--accent:#93a5ff;--on-accent:#0c1233;--chip:#24211f}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141312;--ink:#f1ede7;--muted:#aaa39a;--line:#36322e;--stage:#2c2926;--stage-2:#1b1917;--panel:#1d1b19;--accent:#93a5ff;--on-accent:#0c1233;--chip:#24211f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;padding-top:clamp(18px,3vw,36px);padding-bottom:clamp(14px,2vw,22px)}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700;text-wrap:balance}
+.lede{margin:8px 0 0;color:var(--muted);max-width:62ch}
+.lede b{color:var(--ink);font-weight:600}
+.chip{margin:0;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:14px;font-weight:500;background:var(--chip);white-space:nowrap}
+.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.chip[data-s=ok]::before{background:#1f9d55}
+.chip[data-s=off]::before{background:#d9822b}
+.shop{display:grid;gap:clamp(16px,2.4vw,28px);grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "panel" "strip";padding-bottom:clamp(28px,4vw,56px)}
+@media(min-width:900px){.shop{grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);grid-template-areas:"stage panel" "strip strip"}}
+.stage{grid-area:stage;position:relative;border-radius:22px;overflow:hidden;height:52vh;height:clamp(320px,52svh,580px);background:radial-gradient(120% 85% at 50% 35%,var(--stage) 0 52%,var(--stage-2) 100%)}
+@media(min-width:900px){.stage{height:min(72vh,640px);height:min(72svh,640px)}}
+model-viewer{width:100%;height:100%;background:transparent;--poster-color:transparent;--progress-bar-color:var(--accent);--progress-bar-height:3px}
+.dimlines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.dimlines line{stroke:var(--ink);stroke-width:1.5;stroke-linecap:round}
+.dot{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--ink);transform:translate3d(-50%,-50%,0);pointer-events:none;--min-hotspot-opacity:1}
+.dot.c{opacity:0!important}
+.dimlabels{position:absolute;inset:0;pointer-events:none}
+.dim{position:absolute;left:0;top:0;transform:translate(-50%,-50%);pointer-events:none;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:8px;padding:2px 8px;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.14);--min-hotspot-opacity:1}
+.dimlines,.dot,.dimlabels{transition:opacity .35s ease}
+model-viewer.nodims .dimlines,model-viewer.nodims .dot,model-viewer.nodims .dimlabels,model-viewer.loading .dimlines,model-viewer.loading .dot,model-viewer.loading .dimlabels{opacity:0}
+model-viewer[ar-status=session-started] .dimlines,model-viewer[ar-status=session-started] .dot,model-viewer[ar-status=session-started] .dimlabels,model-viewer[ar-status=session-started] .ar-btn,model-viewer[ar-status=object-placed] .dimlines,model-viewer[ar-status=object-placed] .dot,model-viewer[ar-status=object-placed] .dimlabels,model-viewer[ar-status=object-placed] .ar-btn{display:none}
+.ar-btn{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px 0 18px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:17px;font-weight:700;box-shadow:0 6px 18px rgba(20,30,90,.28);cursor:pointer;white-space:nowrap}
+.ar-btn svg{width:24px;height:24px;flex:none}
+.ar-btn:active{transform:translateX(-50%) scale(.97)}
+.panel{grid-area:panel;display:flex;flex-direction:column;gap:14px;align-self:start}
+.cat{margin:0;color:var(--muted);font-size:14px;font-weight:500}
+.panel h2{font-size:clamp(26px,2.6vw,34px);line-height:1.08;letter-spacing:-.02em;margin:-8px 0 0;font-weight:700;text-wrap:balance}
+.price{margin:0;font-size:22px;font-weight:700;white-space:nowrap}
+.desc{margin:0;color:var(--muted);max-width:52ch}
+.specs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.specs div{padding:12px 0}
+.specs div+div{border-left:1px solid var(--line);padding-left:14px}
+.specs dt{font-size:13px;color:var(--muted)}
+.specs dd{margin:2px 0 0;font-size:22px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.colors .label{margin:0 0 8px;font-size:15px;color:var(--muted)}
+.colors .label b{color:var(--ink);font-weight:600}
+.sw{display:flex;flex-wrap:wrap;gap:10px}
+.sw button{width:44px;height:44px;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--line);background:var(--c);cursor:pointer;padding:0;transition:box-shadow .15s}
+.sw button[aria-checked=true]{box-shadow:0 0 0 2px var(--accent)}
+.toggle{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 16px 0 12px;border-radius:999px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-weight:600;font-size:15px}
+.knob{width:34px;height:20px;border-radius:999px;background:var(--line);position:relative;transition:background .2s;flex:none}
+.knob::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--bg);transition:transform .2s}
+.toggle[aria-pressed=true] .knob{background:var(--accent)}
+.toggle[aria-pressed=true] .knob::after{transform:translateX(14px)}
+.handoff{border-radius:16px;background:var(--panel);padding:16px;display:grid;gap:8px;font-size:15px}
+.handoff:empty{display:none}
+.handoff.qr{grid-template-columns:116px minmax(0,1fr);align-items:center;gap:16px}
+.handoff p{margin:0}
+.handoff .t{font-weight:700}
+.qrbox{background:#fff;padding:8px;border-radius:10px;width:116px;height:116px}
+.qrbox svg{width:100%;height:100%;display:block}
+.linkbtn{justify-self:start;margin-top:6px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-weight:600;font-size:15px}
+.strip{grid-area:strip}
+.strip h2{font-size:20px;margin:0 0 12px;letter-spacing:-.01em}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{display:flex;flex-direction:column;gap:2px;text-align:left;padding:10px 12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--bg);cursor:pointer}
+.card img{width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;border-radius:10px;background:var(--stage);margin-bottom:8px}
+.card .n{font-weight:600;line-height:1.25}
+.card .m{font-size:14px;color:var(--muted);white-space:nowrap}
+.card[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+@media(max-width:600px){.cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:6px}.card{flex:0 0 46%;scroll-snap-align:start}}
+.how{background:var(--panel);border-top:1px solid var(--line)}
+.how .wrap{padding-top:clamp(28px,4vw,56px);padding-bottom:clamp(28px,4vw,56px)}
+.how h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px)}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.cols h3{margin:0 0 6px;font-size:18px}
+.cols p{margin:0;color:var(--muted)}
+.tip{margin:22px 0 0;color:var(--muted)}
+footer{font-size:13px;color:var(--muted)}
+footer .wrap{padding-top:20px;padding-bottom:28px}
+footer p{margin:0;max-width:110ch}
+footer a{color:inherit}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;width:max-content;max-width:min(92vw,460px);opacity:0;pointer-events:none;transition:opacity .25s;z-index:10}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <div>
+    <h1>Mobilyayı odanda gör</h1>
+    <p class="lede">Ürünü seç, rengini değiştir, telefonda <b>Odanda gör</b>’e dokun. Kamera açılır, ürün gerçek boyutunda odana yerleşir.</p>
+  </div>
+  <p class="chip" id="status" data-s="wait">Kontrol ediliyor</p>
+</header>
+
+<main class="wrap shop">
+  <section class="stage" aria-label="3D ürün görünümü">
+    <model-viewer id="mv" class="loading" alt="Kavisli kadife kanepe, 3D model" camera-controls touch-action="pan-y"
+      camera-orbit="30deg 75deg 125%" min-camera-orbit="auto 20deg auto" max-camera-orbit="auto 92deg 200%"
+      environment-image="neutral" shadow-intensity="1" shadow-softness="0.8"
+      ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor" xr-environment>
+      <svg class="dimlines" aria-hidden="true"><line id="lw"/><line id="lh"/><line id="ld"/></svg>
+      <span class="dot" slot="hotspot-p1" data-position="0 0 0" aria-hidden="true"></span>
+      <span class="dot" slot="hotspot-p2" data-position="0 0 0" aria-hidden="true"></span>
+      <span class="dot" slot="hotspot-p3" data-position="0 0 0" aria-hidden="true"></span>
+      <span class="dot" slot="hotspot-p4" data-position="0 0 0" aria-hidden="true"></span>
+      <span class="dot c" slot="hotspot-c" data-position="0 0 0" aria-hidden="true"></span>
+      <div class="dimlabels" aria-hidden="true"><span class="dim" id="tw"></span><span class="dim" id="th"></span><span class="dim" id="td"></span></div>
+      <button class="ar-btn" slot="ar-button" id="arBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5V5a2 2 0 0 1 2-2h2.5M16.5 3H19a2 2 0 0 1 2 2v2.5M21 16.5V19a2 2 0 0 1-2 2h-2.5M7.5 21H5a2 2 0 0 1-2-2v-2.5"/><path d="M12 6.5l5 2.8v5.4l-5 2.8-5-2.8V9.3z"/><path d="M7 9.3l5 2.8 5-2.8M12 12.1v5.4"/></svg>
+        <span>Odanda gör</span>
+      </button>
+    </model-viewer>
+  </section>
+
+  <aside class="panel" aria-label="Ürün bilgisi">
+    <p class="cat" id="pcat">Kanepe</p>
+    <h2 id="pname">Kavisli kadife kanepe</h2>
+    <p class="price" id="pprice">38.490 TL</p>
+    <p class="desc" id="pdesc">Yuvarlak hatlı üç kişilik kanepe. Kadife döşeme, ince metal ayaklar.</p>
+    <dl class="specs">
+      <div><dt>Genişlik</dt><dd id="sw">219 cm</dd></div>
+      <div><dt>Derinlik</dt><dd id="sd">102 cm</dd></div>
+      <div><dt>Yükseklik</dt><dd id="sh">79 cm</dd></div>
+    </dl>
+    <div class="colors" id="colors">
+      <p class="label">Renk: <b id="cname">Lacivert</b></p>
+      <div class="sw" id="swatches" role="radiogroup" aria-label="Renk"></div>
+    </div>
+    <button class="toggle" id="dimsBtn" type="button" aria-pressed="true"><span class="knob" aria-hidden="true"></span>Ölçü çizgileri</button>
+    <div class="handoff" id="handoff"></div>
+  </aside>
+
+  <section class="strip" aria-labelledby="stripTitle">
+    <h2 id="stripTitle">Ürünler</h2>
+    <div class="cards" id="cards"></div>
+  </section>
+</main>
+
+<section class="how" aria-labelledby="howTitle">
+  <div class="wrap">
+    <h2 id="howTitle">Hangi cihazda nasıl açılıyor</h2>
+    <div class="cols">
+      <div><h3>Android’de Chrome</h3><p>Kamera sayfanın içinde açılır (WebXR). Zemin bulununca ürün yerleşir; sürükleyip taşır, iki parmakla döndürürsün. ARCore destekli telefon ve Google Play Hizmetleri (AR) gerekir. WebXR yoksa Google’ın Scene Viewer’ı açılır.</p></div>
+      <div><h3>iPhone’da Safari</h3><p>Ürün Apple’ın AR Quick Look görüntüleyicisinde açılır. iPhone’un istediği USDZ dosyası, butona dokununca tarayıcıda ve seçtiğin renkle üretilir. Sayfanın kendi düğmeleri AR’da görünmez.</p></div>
+      <div><h3>Bilgisayarda</h3><p>AR yok; 3D görünüm ve ölçüler çalışır. Karekodu telefonla okutunca aynı ürün telefonda açılır.</p></div>
+    </div>
+    <p class="tip">Ürünler gerçek boyutunda yerleşir, büyütüp küçültme kapalı. İyi ışıklı, desenli zeminler daha çabuk algılanır.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Ürün adları ve fiyatlar örnektir. 3D modeller <a href="https://github.com/KhronosGroup/glTF-Sample-Assets">Khronos glTF Sample Assets</a> setinden: kanepe, berjer ve lamba © Wayfair LLC, bitki © Darmstadt Graphics Group. Berjer CC0, diğerleri <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> lisanslı; demo için ışıkları kaldırıldı, dokuları sıkıştırıldı. Görüntüleyici: <a href="https://modelviewer.dev">&lt;model-viewer&gt;</a> 4.4.0.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+  const PRODUCTS = [
+    { id: 'kanepe', cat: 'Kanepe', name: 'Kavisli kadife kanepe', price: 38490, dims: [219, 102, 79],
+      desc: 'Yuvarlak hatlı üç kişilik kanepe. Kadife döşeme, ince metal ayaklar.',
+      variants: [['Navy', 'Lacivert', '#17365e'], ['Champagne', 'Vizon', '#776859'], ['Gray', 'Açık gri', '#b2b5b6'], ['Black', 'Siyah', '#212123'], ['Pale Pink', 'Pudra', '#e9cecf']] },
+    { id: 'berjer', cat: 'Koltuk', name: 'Kapitoneli berjer', price: 12750, dims: [83, 57, 69],
+      desc: 'Kolsuz, düğmeli kapitone. Kadife döşeme, ahşap ayaklar; ayak rengi kumaşla birlikte değişir.',
+      variants: [['Mango Velvet', 'Mango', '#e25f38'], ['Peacock Velvet', 'Petrol', '#0a6668']] },
+    { id: 'bitki', cat: 'Dekorasyon', name: 'Terrakota saksıda bitki', price: 2390, dims: [70, 66, 84],
+      desc: 'Alacalı, geniş yapraklı salon bitkisi; el yapımı toprak saksıyla.', variants: [] },
+    { id: 'lamba', cat: 'Aydınlatma', name: 'Cam gövdeli masa lambası', price: 3150, dims: [30, 30, 48],
+      desc: 'Cam küre gövde, krom taban ve koyu kumaş abajur.', variants: [] },
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const mv = $('mv');
+  const fmt = (n) => n.toLocaleString('tr-TR') + ' TL';
+  const framed = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+  const ua = navigator.userAgent;
+  const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(ua);
+  let current = null, variant = null, dimsOn = true, box = null, side = '', tt = 0;
+
+  $('cards').innerHTML = PRODUCTS.map((p) => `<button type="button" class="card" data-id="${p.id}" aria-pressed="false">
+    <img src="${p.id}.webp" alt="" width="480" height="360" loading="lazy">
+    <span class="n">${p.name}</span><span class="m">${fmt(p.price)}</span>
+    <span class="m">${p.dims[0]} × ${p.dims[1]} × ${p.dims[2]} cm</span></button>`).join('');
+
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(tt);
+    tt = setTimeout(() => t.classList.remove('on'), 4200);
+  }
+
+  function setDims([w, d, h]) {
+    $('sw').textContent = w + ' cm';
+    $('sd').textContent = d + ' cm';
+    $('sh').textContent = h + ' cm';
+  }
+
+  function renderSwatches() {
+    const has = current.variants.length > 0;
+    $('colors').hidden = !has;
+    if (!has) return;
+    $('swatches').innerHTML = current.variants.map(([v, label, c]) =>
+      `<button type="button" role="radio" aria-checked="${v === variant}" tabindex="${v === variant ? 0 : -1}" aria-label="${label}" title="${label}" data-v="${v}" style="--c:${c}"></button>`).join('');
+    $('cname').textContent = current.variants.find((x) => x[0] === variant)[1];
+  }
+
+  function applyVariant() {
+    if (variant && mv.loaded) mv.variantName = variant;
+  }
+
+  function select(id, fromHash) {
+    const p = PRODUCTS.find((x) => x.id === id) || PRODUCTS[0];
+    if (current && current.id === p.id) return;
+    current = p;
+    variant = p.variants.length ? p.variants[0][0] : null;
+    for (const c of document.querySelectorAll('.card')) c.setAttribute('aria-pressed', String(c.dataset.id === p.id));
+    $('pcat').textContent = p.cat;
+    $('pname').textContent = p.name;
+    $('pprice').textContent = fmt(p.price);
+    $('pdesc').textContent = p.desc;
+    setDims(p.dims);
+    renderSwatches();
+    box = null;
+    side = '';
+    mv.classList.add('loading');
+    mv.alt = p.name + ', 3D model';
+    mv.poster = `${p.id}-poster.webp`;
+    // Start every product from the same 3/4 view; zoom out more on tall (portrait) stages.
+    mv.cameraOrbit = `30deg 75deg ${mv.clientWidth < mv.clientHeight * 0.95 ? 150 : 125}%`;
+    mv.variantName = null;
+    if (mv.loaded) mv.showPoster();
+    mv.src = (window.MODEL_URLS && window.MODEL_URLS[p.id]) || `${p.id}.glb`;
+    if (!fromHash && location.hash.slice(1) !== p.id) location.hash = p.id;
+  }
+
+  // Dimension lines: corners of the bounding box on the side facing the camera.
+  function place() {
+    if (!box) return;
+    const o = mv.getCameraOrbit();
+    const sx = Math.sin(o.theta) >= 0 ? 1 : -1;
+    const sz = Math.cos(o.theta) >= 0 ? -1 : 1;
+    const key = sx + ':' + sz;
+    if (key === side) return;
+    side = key;
+    const { c, h } = box;
+    const X = c.x + sx * h.x, Xo = c.x - sx * h.x, Y0 = c.y - h.y, Y1 = c.y + h.y, Z = c.z + sz * h.z, Zn = c.z - sz * h.z;
+    const set = (name, x, y, z) => mv.updateHotspot({ name, position: `${x} ${y} ${z}` });
+    set('hotspot-p1', Xo, Y1, Z);
+    set('hotspot-p2', X, Y1, Z);
+    set('hotspot-p3', X, Y0, Z);
+    set('hotspot-p4', X, Y0, Zn);
+    set('hotspot-c', c.x, c.y, c.z);
+    requestAnimationFrame(() => requestAnimationFrame(draw));
+  }
+
+  function draw() {
+    if (!box) return;
+    const P = (n) => { const q = mv.queryHotspot(n); return q ? q.canvasPosition : null; };
+    const p1 = P('hotspot-p1'), p2 = P('hotspot-p2'), p3 = P('hotspot-p3'), p4 = P('hotspot-p4'), cen = P('hotspot-c');
+    if (!p1 || !p2 || !p3 || !p4 || !cen) return;
+    const W = mv.clientWidth, H = mv.clientHeight;
+    const floor = mv.canActivateAR ? 84 : 0; // keep labels clear of the AR button
+    const seg = (lineId, labelId, a, b) => {
+      const l = $(lineId), el = $(labelId);
+      l.setAttribute('x1', a.x); l.setAttribute('y1', a.y);
+      l.setAttribute('x2', b.x); l.setAttribute('y2', b.y);
+      let x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
+      const dx = x - cen.x, dy = y - cen.y, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+      const hw = el.offsetWidth / 2, hh = el.offsetHeight / 2;
+      const push = Math.abs(ux) * hw + Math.abs(uy) * hh + 8;
+      x += ux * push;
+      y += uy * push;
+      el.style.left = Math.min(W - hw - 8, Math.max(hw + 8, x)) + 'px';
+      el.style.top = Math.min(H - hh - 8 - floor, Math.max(hh + 8, y)) + 'px';
+    };
+    seg('lw', 'tw', p1, p2);
+    seg('lh', 'th', p3, p2);
+    seg('ld', 'td', p3, p4);
+  }
+
+  function updateStatus() {
+    const st = $('status'), ho = $('handoff');
+    let s = 'off', t;
+    ho.className = 'handoff';
+    if (framed) {
+      t = 'Önizlemede kamera kapalı';
+      ho.innerHTML = '<p class="t">Bu bir önizleme</p><p>Claude içinde kamera erişimi kapalı, bu yüzden AR butonu gizli. Aynı klasörü HTTPS bir adreste yayınlayıp telefonda açınca <b>Odanda gör</b> çıkar.</p>';
+    } else if (mv.canActivateAR) {
+      s = 'ok';
+      t = isIOS ? 'iPhone’da AR hazır' : isAndroid ? 'Android’de AR hazır' : 'AR hazır';
+      ho.innerHTML = isIOS
+        ? '<p class="t">Nasıl yerleştirilir</p><p><b>Odanda gör</b>’e dokun, Quick Look açılınca telefonu zemine doğrult. Ürün yere oturur; sürükleyip taşı, iki parmakla döndür.</p>'
+        : '<p class="t">Nasıl yerleştirilir</p><p><b>Odanda gör</b>’e dokun, telefonu zemine doğrultup yavaşça gezdir. Zemin bulununca ürün yerleşir; sürükleyip taşı, iki parmakla döndür.</p>';
+    } else if (isIOS || isAndroid) {
+      t = 'Bu tarayıcıda AR yok';
+      ho.innerHTML = isIOS
+        ? '<p class="t">Safari’de aç</p><p>iPhone’da AR için sayfayı Safari’de açman gerekiyor.</p>'
+        : '<p class="t">Chrome’da aç</p><p>Güncel Chrome kullan; telefonun ARCore desteklemesi gerekiyor.</p>';
+    } else {
+      t = 'Bilgisayarda AR yok';
+      let svg = '';
+      try {
+        const qr = qrcode(0, 'M');
+        qr.addData(location.href);
+        qr.make();
+        svg = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+      } catch (e) { svg = ''; }
+      if (svg) ho.classList.add('qr');
+      ho.innerHTML = (svg ? `<div class="qrbox" aria-hidden="true">${svg}</div>` : '') +
+        '<div><p class="t">Telefonda aç</p><p>Karekodu telefonun kamerasıyla okut; aynı ürün telefonda açılır.</p><button class="linkbtn" id="copy" type="button">Bağlantıyı kopyala</button></div>';
+    }
+    st.textContent = t;
+    st.dataset.s = s;
+  }
+
+  mv.addEventListener('load', () => {
+    mv.jumpCameraToGoal();
+    applyVariant();
+    const c = mv.getBoundingBoxCenter(), s = mv.getDimensions();
+    box = { c, h: { x: s.x / 2, y: s.y / 2, z: s.z / 2 } };
+    setDims([s.x, s.z, s.y].map((v) => Math.round(v * 100)));
+    $('tw').textContent = Math.round(s.x * 100) + ' cm';
+    $('th').textContent = Math.round(s.y * 100) + ' cm';
+    $('td').textContent = Math.round(s.z * 100) + ' cm';
+    side = '';
+    place();
+    requestAnimationFrame(() => requestAnimationFrame(() => { draw(); mv.classList.remove('loading'); }));
+    updateStatus();
+  });
+  let dt = 0;
+  mv.addEventListener('camera-change', () => {
+    place();
+    requestAnimationFrame(draw);
+    clearTimeout(dt);
+    dt = setTimeout(draw, 160);
+  });
+  mv.addEventListener('error', () => toast('Model yüklenemedi. Bağlantını kontrol edip tekrar dene.'));
+  mv.addEventListener('ar-status', (e) => {
+    if (e.detail.status === 'failed') {
+      toast(isAndroid ? 'AR başlatılamadı. Chrome ve Google Play Hizmetleri (AR) güncel mi?' : 'AR başlatılamadı.');
+    }
+  });
+  const ro = new ResizeObserver(() => requestAnimationFrame(draw));
+  ro.observe(mv);
+
+  $('arBtn').addEventListener('click', () => {
+    if (!isIOS) return;
+    const label = $('arBtn').querySelector('span');
+    label.textContent = 'Hazırlanıyor…';
+    const reset = () => { label.textContent = 'Odanda gör'; };
+    setTimeout(reset, 6000);
+    document.addEventListener('visibilitychange', reset, { once: true });
+  });
+
+  $('swatches').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-v]');
+    if (!b) return;
+    variant = b.dataset.v;
+    renderSwatches();
+    applyVariant();
+    $('swatches').querySelector('[aria-checked=true]').focus();
+  });
+  $('swatches').addEventListener('keydown', (e) => {
+    const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!k || !current.variants.length) return;
+    e.preventDefault();
+    const i = current.variants.findIndex((x) => x[0] === variant);
+    variant = current.variants[(i + k + current.variants.length) % current.variants.length][0];
+    renderSwatches();
+    applyVariant();
+    $('swatches').querySelector('[aria-checked=true]').focus();
+  });
+
+  $('dimsBtn').addEventListener('click', () => {
+    dimsOn = !dimsOn;
+    $('dimsBtn').setAttribute('aria-pressed', String(dimsOn));
+    mv.classList.toggle('nodims', !dimsOn);
+  });
+
+  $('cards').addEventListener('click', (e) => {
+    const c = e.target.closest('.card');
+    if (c) select(c.dataset.id);
+  });
+  $('cards').addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const cards = [...document.querySelectorAll('.card')];
+    const i = cards.indexOf(document.activeElement);
+    if (i < 0) return;
+    e.preventDefault();
+    const n = cards[(i + (e.key === 'ArrowRight' ? 1 : cards.length - 1)) % cards.length];
+    n.focus();
+    n.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#copy')) return;
+    navigator.clipboard.writeText(location.href)
+      .then(() => toast('Bağlantı kopyalandı'), () => toast('Kopyalanamadı; adres çubuğundan kopyalayabilirsin.'));
+  });
+  window.addEventListener('hashchange', () => select(location.hash.slice(1), true));
+
+  customElements.whenDefined('model-viewer').then(() => {
+    if (!framed) mv.setAttribute('ar', '');
+    select(location.hash.slice(1), true);
+    updateStatus();
+    setTimeout(updateStatus, 2500);
+  });
+}
+</script>
+</body>
+</html>
