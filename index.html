@@ -82,7 +82,7 @@ model-viewer[ar-status=session-started] .dimlines,model-viewer[ar-status=session
 .linkbtn{justify-self:start;margin-top:6px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-weight:600;font-size:15px}
 .strip{grid-area:strip}
 .strip h2{font-size:20px;margin:0 0 12px;letter-spacing:-.01em}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
 .card{display:flex;flex-direction:column;gap:2px;text-align:left;padding:10px 12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--bg);cursor:pointer}
 .card img{width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;border-radius:10px;background:var(--stage);margin-bottom:8px}
 .card .n{font-weight:600;line-height:1.25}
@@ -130,7 +130,7 @@ footer a{color:inherit}
 
 <main class="wrap shop">
   <section class="stage" aria-label="3D ürün görünümü">
-    <model-viewer id="mv" class="loading" alt="Kavisli kadife kanepe, 3D model" camera-controls touch-action="pan-y"
+    <model-viewer id="mv" class="loading" alt="Raflı kahve köşesi dolabı, 3D model" camera-controls touch-action="pan-y"
       camera-orbit="30deg 75deg 125%" min-camera-orbit="auto 20deg auto" max-camera-orbit="auto 92deg 200%"
       environment-image="neutral" shadow-intensity="1" shadow-softness="0.8"
       ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor" xr-environment>
@@ -153,17 +153,17 @@ footer a{color:inherit}
   </section>
 
   <aside class="panel" aria-label="Ürün bilgisi">
-    <p class="cat" id="pcat">Kanepe</p>
-    <h2 id="pname">Kavisli kadife kanepe</h2>
-    <p class="price" id="pprice">38.490 TL</p>
-    <p class="desc" id="pdesc">Yuvarlak hatlı üç kişilik kanepe. Kadife döşeme, ince metal ayaklar.</p>
+    <p class="cat" id="pcat">Kahve köşesi</p>
+    <h2 id="pname">Raflı kahve köşesi dolabı</h2>
+    <p class="price" id="pprice">16.490 TL</p>
+    <p class="desc" id="pdesc">İki çekmece, iki kapak ve üstte LED aydınlatmalı iki açık raf. Meşe tezgâh ve raflar. Kahve makinesi ve aksesuarlar dahil değildir.</p>
     <dl class="specs">
-      <div><dt>Genişlik</dt><dd id="sw">219 cm</dd></div>
-      <div><dt>Derinlik</dt><dd id="sd">102 cm</dd></div>
-      <div><dt>Yükseklik</dt><dd id="sh">79 cm</dd></div>
+      <div><dt>Genişlik</dt><dd id="sw">102 cm</dd></div>
+      <div><dt>Derinlik</dt><dd id="sd">45 cm</dd></div>
+      <div><dt>Yükseklik</dt><dd id="sh">187 cm</dd></div>
     </dl>
     <div class="colors" id="colors">
-      <p class="label">Renk: <b id="cname">Lacivert</b></p>
+      <p class="label">Renk: <b id="cname">Beyaz</b></p>
       <div class="sw" id="swatches" role="radiogroup" aria-label="Renk"></div>
     </div>
     <button class="toggle" id="dimsBtn" type="button" aria-pressed="true"><span class="knob" aria-hidden="true"></span>Ölçü çizgileri</button>
@@ -190,7 +190,7 @@ footer a{color:inherit}
 
 <footer>
   <div class="wrap">
-    <p>Ürün adları ve fiyatlar örnektir. 3D modeller <a href="https://github.com/KhronosGroup/glTF-Sample-Assets">Khronos glTF Sample Assets</a> setinden: kanepe, berjer ve lamba © Wayfair LLC, bitki © Darmstadt Graphics Group. Berjer CC0, diğerleri <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> lisanslı; demo için ışıkları kaldırıldı, dokuları sıkıştırıldı. Görüntüleyici: <a href="https://modelviewer.dev">&lt;model-viewer&gt;</a> 4.4.0.</p>
+    <p>Ürün adları ve fiyatlar örnektir. Kahve köşesi modeli bu demo için sıfırdan oluşturuldu; diğer 3D modeller <a href="https://github.com/KhronosGroup/glTF-Sample-Assets">Khronos glTF Sample Assets</a> setinden: kanepe, berjer ve lamba © Wayfair LLC, bitki © Darmstadt Graphics Group. Berjer CC0, diğerleri <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> lisanslı; demo için ışıkları kaldırıldı, dokuları sıkıştırıldı. Görüntüleyici: <a href="https://modelviewer.dev">&lt;model-viewer&gt;</a> 4.4.0.</p>
   </div>
 </footer>
 
@@ -214,6 +214,9 @@ footer a{color:inherit}
 <script>
 {
   const PRODUCTS = [
+    { id: 'kahve', cat: 'Kahve köşesi', name: 'Raflı kahve köşesi dolabı', price: 16490, dims: [102, 45, 187],
+      desc: 'İki çekmece, iki kapak ve üstte LED aydınlatmalı iki açık raf. Meşe tezgâh ve raflar. Kahve makinesi ve aksesuarlar dahil değildir.',
+      variants: [['White', 'Beyaz', '#ecebe6'], ['Sage', 'Adaçayı', '#9aa892'], ['Anthracite', 'Antrasit', '#3a3d40']] },
     { id: 'kanepe', cat: 'Kanepe', name: 'Kavisli kadife kanepe', price: 38490, dims: [219, 102, 79],
       desc: 'Yuvarlak hatlı üç kişilik kanepe. Kadife döşeme, ince metal ayaklar.',
       variants: [['Navy', 'Lacivert', '#17365e'], ['Champagne', 'Vizon', '#776859'], ['Gray', 'Açık gri', '#b2b5b6'], ['Black', 'Siyah', '#212123'], ['Pale Pink', 'Pudra', '#e9cecf']] },
@@ -237,7 +240,7 @@ footer a{color:inherit}
   const canCam = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
   const camMv = $('camMv');
   // mode: preview (inside Claude), webxr (Android with ARCore), android-noar, ios, desktop
-  let mode = 'pending', camStream = null, dimsNow = [219, 102, 79];
+  let mode = 'pending', camStream = null, dimsNow = [102, 45, 187];
   let current = null, variant = null, dimsOn = true, box = null, side = '', tt = 0;
 
   $('cards').innerHTML = PRODUCTS.map((p) => `<button type="button" class="card" data-id="${p.id}" aria-pressed="false">

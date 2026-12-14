@@ -7,7 +7,7 @@ Web'de kamera ile odaya mobilya yerleştirme demosu. Google'ın `<model-viewer>`
 Bütün dosyalar kök dizinde:
 
 - `index.html`: sayfanın tamamı (model-viewer 4.4.0 ve karekod kütüphanesi jsDelivr'den sabit sürümle yükleniyor)
-- `kanepe.glb`, `berjer.glb`, `bitki.glb`, `lamba.glb`: 3D modeller
+- `kahve.glb`, `kanepe.glb`, `berjer.glb`, `bitki.glb`, `lamba.glb`: 3D modeller
 - `<ürün>.webp` ve `<ürün>-poster.webp`: ürün kartı görselleri ve yükleme sırasında gösterilen posterler
 
 ## Yayınlama
@@ -41,6 +41,7 @@ Bilgisayarda bakmak için `python3 -m http.server 8080` yeterli. 3D görünüm �
 
 ## Lisanslar
 
-- 3D modeller [Khronos glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets) setinden alındı. Kanepe (GlamVelvetSofa) ve lamba (IridescenceLamp) © Wayfair LLC, CC BY 4.0. Berjer (SheenChair) © Wayfair LLC, CC0. Bitki (DiffuseTransmissionPlant) © Darmstadt Graphics Group, CC BY 4.0. Demo için modellerdeki ışıklar kaldırıldı, dokular JPEG'e çevrilip küçültüldü.
+- Kahve köşesi (`kahve.glb`) bu demo için sıfırdan oluşturuldu; renk seçenekleri `KHR_materials_variants` ile modelin içinde (Beyaz, Adaçayı, Antrasit).
+- Diğer 3D modeller [Khronos glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets) setinden alındı. Kanepe (GlamVelvetSofa) ve lamba (IridescenceLamp) © Wayfair LLC, CC BY 4.0. Berjer (SheenChair) © Wayfair LLC, CC0. Bitki (DiffuseTransmissionPlant) © Darmstadt Graphics Group, CC BY 4.0. Demo için modellerdeki ışıklar kaldırıldı, dokular JPEG'e çevrilip küçültüldü.
 - `<model-viewer>` Apache 2.0, `qrcode-generator` MIT lisanslıdır.
 - Ürün adları ve fiyatlar örnektir.
