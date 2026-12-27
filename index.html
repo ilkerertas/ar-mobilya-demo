@@ -62,8 +62,13 @@ model-viewer[ar-status=session-started] .dimlines,model-viewer[ar-status=session
 .specs div+div{border-left:1px solid var(--line);padding-left:14px}
 .specs dt{font-size:13px;color:var(--muted)}
 .specs dd{margin:2px 0 0;font-size:22px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
-.colors .label{margin:0 0 8px;font-size:15px;color:var(--muted)}
-.colors .label b{color:var(--ink);font-weight:600}
+.colors .label,.sizes .label{margin:0 0 8px;font-size:15px;color:var(--muted)}
+.colors .label b,.sizes .label b{color:var(--ink);font-weight:600;white-space:nowrap}
+.zs{display:flex;flex-wrap:wrap;gap:8px}
+.zs button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--chip);font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer;font-variant-numeric:tabular-nums}
+.zs button[aria-checked=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.note{margin:0;font-size:14px;color:var(--muted);max-width:56ch}
+model-viewer.flat #lh,model-viewer.flat #th{display:none}
 .sw{display:flex;flex-wrap:wrap;gap:10px}
 .sw button{width:44px;height:44px;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--line);background:var(--c);cursor:pointer;padding:0;transition:box-shadow .15s}
 .sw button[aria-checked=true]{box-shadow:0 0 0 2px var(--accent)}
@@ -158,14 +163,19 @@ footer a{color:inherit}
     <p class="price" id="pprice">16.490 TL</p>
     <p class="desc" id="pdesc">İki çekmece, iki kapak ve üstte LED aydınlatmalı iki açık raf. Meşe tezgâh ve raflar. Kahve makinesi ve aksesuarlar dahil değildir.</p>
     <dl class="specs">
-      <div><dt>Genişlik</dt><dd id="sw">102 cm</dd></div>
-      <div><dt>Derinlik</dt><dd id="sd">45 cm</dd></div>
-      <div><dt>Yükseklik</dt><dd id="sh">187 cm</dd></div>
+      <div><dt id="sw0">Genişlik</dt><dd id="sw">102 cm</dd></div>
+      <div><dt id="sd0">Derinlik</dt><dd id="sd">45 cm</dd></div>
+      <div><dt id="sh0">Yükseklik</dt><dd id="sh">187 cm</dd></div>
     </dl>
+    <div class="sizes" id="sizes" hidden>
+      <p class="label">Ebat: <b id="zname"></b></p>
+      <div class="zs" id="zlist" role="radiogroup" aria-label="Ebat"></div>
+    </div>
     <div class="colors" id="colors">
       <p class="label">Renk: <b id="cname">Beyaz</b></p>
       <div class="sw" id="swatches" role="radiogroup" aria-label="Renk"></div>
     </div>
+    <p class="note" id="pnote" hidden></p>
     <button class="toggle" id="dimsBtn" type="button" aria-pressed="true"><span class="knob" aria-hidden="true"></span>Ölçü çizgileri</button>
     <div class="handoff" id="handoff"></div>
   </aside>
@@ -190,7 +200,7 @@ footer a{color:inherit}
 
 <footer>
   <div class="wrap">
-    <p>Ürün adları ve fiyatlar örnektir. Kahve köşesi modeli bu demo için sıfırdan oluşturuldu; diğer 3D modeller <a href="https://github.com/KhronosGroup/glTF-Sample-Assets">Khronos glTF Sample Assets</a> setinden: kanepe, berjer ve lamba © Wayfair LLC, bitki © Darmstadt Graphics Group. Berjer CC0, diğerleri <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> lisanslı; demo için ışıkları kaldırıldı, dokuları sıkıştırıldı. Görüntüleyici: <a href="https://modelviewer.dev">&lt;model-viewer&gt;</a> 4.4.0.</p>
+    <p>Ürün adları ve fiyatlar örnektir. Kahve köşesi ve halı bu demo için sıfırdan oluşturuldu; diğer 3D modeller <a href="https://github.com/KhronosGroup/glTF-Sample-Assets">Khronos glTF Sample Assets</a> setinden: kanepe, berjer ve lamba © Wayfair LLC, bitki © Darmstadt Graphics Group. Berjer CC0, diğerleri <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> lisanslı; demo için ışıkları kaldırıldı, dokuları sıkıştırıldı. Görüntüleyici: <a href="https://modelviewer.dev">&lt;model-viewer&gt;</a> 4.4.0.</p>
   </div>
 </footer>
 
@@ -217,6 +227,12 @@ footer a{color:inherit}
     { id: 'kahve', cat: 'Kahve köşesi', name: 'Raflı kahve köşesi dolabı', price: 16490, dims: [102, 45, 187],
       desc: 'İki çekmece, iki kapak ve üstte LED aydınlatmalı iki açık raf. Meşe tezgâh ve raflar. Kahve makinesi ve aksesuarlar dahil değildir.',
       variants: [['White', 'Beyaz', '#ecebe6'], ['Sage', 'Adaçayı', '#9aa892'], ['Anthracite', 'Antrasit', '#3a3d40']] },
+    // Flat product: one top-down photo on a 1 cm slab. Each size has its own GLB: [file, label, [x, z, y] cm, price].
+    { id: 'hali', cat: 'Halı', name: 'Geometrik desenli saçaklı halı', price: 6990, dims: [230, 160, 1], flat: true, polar: 42, size: 1,
+      desc: 'Kilim desenlerinden esinlenen, iki ucu saçaklı dokuma halı. Boy ölçüsüne saçak dahildir.',
+      note: 'LiDAR’lı iPhone Pro’larda halının koltuk altında kalan kısmı gizlenir. Diğer telefonlarda eşyaların üstünde görünür; boş zeminde dene.',
+      sizes: [['hali-120', '120 × 180', [180, 120, 1], 4290], ['hali-160', '160 × 230', [230, 160, 1], 6990], ['hali-200', '200 × 290', [290, 200, 1], 10900]],
+      variants: [] },
     { id: 'kanepe', cat: 'Kanepe', name: 'Kavisli kadife kanepe', price: 38490, dims: [219, 102, 79],
       desc: 'Yuvarlak hatlı üç kişilik kanepe. Kadife döşeme, ince metal ayaklar.',
       variants: [['Navy', 'Lacivert', '#17365e'], ['Champagne', 'Vizon', '#776859'], ['Gray', 'Açık gri', '#b2b5b6'], ['Black', 'Siyah', '#212123'], ['Pale Pink', 'Pudra', '#e9cecf']] },
@@ -241,12 +257,14 @@ footer a{color:inherit}
   const camMv = $('camMv');
   // mode: preview (inside Claude), webxr (Android with ARCore), android-noar, ios, desktop
   let mode = 'pending', camStream = null, dimsNow = [102, 45, 187];
-  let current = null, variant = null, dimsOn = true, box = null, side = '', tt = 0;
+  let startOrbit = '', current = null, variant = null, size = 0, dimsOn = true, box = null, side = '', tt = 0;
+  // Flat products read as width × length; everything else as width × depth × height.
+  const dimText = (p, [w, d, h]) => p.flat ? `${Math.min(w, d)} × ${Math.max(w, d)} cm` : `${w} × ${d} × ${h} cm`;
 
   $('cards').innerHTML = PRODUCTS.map((p) => `<button type="button" class="card" data-id="${p.id}" aria-pressed="false">
     <img src="${p.id}.webp" alt="" width="480" height="360" loading="lazy">
     <span class="n">${p.name}</span><span class="m">${fmt(p.price)}</span>
-    <span class="m">${p.dims[0]} × ${p.dims[1]} × ${p.dims[2]} cm</span></button>`).join('');
+    <span class="m">${dimText(p, p.dims)}</span></button>`).join('');
 
   function toast(msg) {
     const t = $('toast');
@@ -258,9 +276,44 @@ footer a{color:inherit}
 
   function setDims([w, d, h]) {
     dimsNow = [w, d, h];
-    $('sw').textContent = w + ' cm';
-    $('sd').textContent = d + ' cm';
+    const flat = !!(current && current.flat);
+    [['sw0', flat ? 'En' : 'Genişlik'], ['sd0', flat ? 'Boy' : 'Derinlik'], ['sh0', flat ? 'Kalınlık' : 'Yükseklik']].forEach(([i, t]) => { $(i).textContent = t; });
+    $('sw').textContent = (flat ? Math.min(w, d) : w) + ' cm';
+    $('sd').textContent = (flat ? Math.max(w, d) : d) + ' cm';
     $('sh').textContent = h + ' cm';
+  }
+
+  const fileOf = () => (current.sizes ? current.sizes[size][0] : current.id);
+  const urlOf = (f) => (window.MODEL_URLS && window.MODEL_URLS[f]) || `${f}.glb`;
+  // Distance in % of the fitted view: more on tall (portrait) stages; smaller sizes sit further away, so they look smaller.
+  function zoom() {
+    const tall = mv.clientWidth < mv.clientHeight * 0.95;
+    if (!current.sizes) return tall ? 150 : 125;
+    const len = (z) => Math.max(...z[2]);
+    return Math.round((tall ? 120 : 100) * Math.max(...current.sizes.map(len)) / len(current.sizes[size]));
+  }
+
+  function renderSizes() {
+    const z = current.sizes;
+    $('sizes').hidden = !z;
+    if (!z) return;
+    $('zname').textContent = z[size][1] + ' cm';
+    $('zlist').innerHTML = z.map((x, i) => `<button type="button" role="radio" aria-checked="${i === size}" tabindex="${i === size ? 0 : -1}" data-z="${i}">${x[1]}</button>`).join('');
+  }
+
+  function setSize(i) {
+    if (!current.sizes || i === size) return;
+    size = i;
+    const o = mv.getCameraOrbit();
+    $('pprice').textContent = fmt(current.sizes[size][3]);
+    setDims(current.sizes[size][2]);
+    renderSizes();
+    box = null;
+    side = '';
+    mv.classList.add('loading');
+    mv.cameraOrbit = `${o.theta}rad ${o.phi}rad ${zoom()}%`;
+    mv.src = urlOf(fileOf());
+    $('zlist').querySelector('[aria-checked=true]').focus();
   }
 
   function renderSwatches() {
@@ -283,23 +336,28 @@ footer a{color:inherit}
     if (current && current.id === p.id) return;
     current = p;
     variant = p.variants.length ? p.variants[0][0] : null;
+    size = p.size || 0;
     for (const c of document.querySelectorAll('.card')) c.setAttribute('aria-pressed', String(c.dataset.id === p.id));
     $('pcat').textContent = p.cat;
     $('pname').textContent = p.name;
     $('pprice').textContent = fmt(p.price);
     $('pdesc').textContent = p.desc;
+    $('pnote').hidden = !p.note;
+    $('pnote').textContent = p.note || '';
+    mv.classList.toggle('flat', !!p.flat);
     setDims(p.dims);
     renderSwatches();
+    renderSizes();
     box = null;
     side = '';
     mv.classList.add('loading');
     mv.alt = p.name + ', 3D model';
     mv.poster = `${p.id}-poster.webp`;
-    // Start every product from the same 3/4 view; zoom out more on tall (portrait) stages.
-    mv.cameraOrbit = `30deg 75deg ${mv.clientWidth < mv.clientHeight * 0.95 ? 150 : 125}%`;
+    // Start every product from the same 3/4 view; flat ones are seen from higher up.
+    startOrbit = `30deg ${p.polar || 75}deg ${zoom()}%`;
     mv.variantName = null;
     if (mv.loaded) mv.showPoster();
-    mv.src = (window.MODEL_URLS && window.MODEL_URLS[p.id]) || `${p.id}.glb`;
+    mv.src = urlOf(fileOf());
     if (!fromHash && location.hash.slice(1) !== p.id) location.hash = p.id;
   }
 
@@ -412,7 +470,7 @@ footer a{color:inherit}
     const v = $('camVideo');
     v.srcObject = camStream;
     v.play().catch(() => {});
-    $('camDims').textContent = `Gerçek ölçü: ${dimsNow[0]} × ${dimsNow[1]} × ${dimsNow[2]} cm`;
+    $('camDims').textContent = 'Gerçek ölçü: ' + dimText(current, dimsNow);
     renderSwatches();
     $('cam').hidden = false;
     document.documentElement.style.overflow = 'hidden';
@@ -432,7 +490,21 @@ footer a{color:inherit}
     $('camBtn').focus();
   }
 
-  mv.addEventListener('load', () => {
+  // When the model changes, model-viewer keeps the previous angle for the next cameraOrbit update.
+  // Spend that update on 'auto' first, so a new product really opens at its own angle.
+  async function aim(orbit) {
+    mv.cameraOrbit = 'auto auto auto';
+    await mv.updateComplete;
+    mv.cameraOrbit = orbit;
+    await mv.updateComplete;
+  }
+
+  mv.addEventListener('load', async () => {
+    if (startOrbit) {
+      const o = startOrbit;
+      startOrbit = '';
+      await aim(o);
+    }
     mv.jumpCameraToGoal();
     applyVariant();
     const c = mv.getBoundingBoxCenter(), s = mv.getDimensions();
@@ -512,6 +584,17 @@ footer a{color:inherit}
     renderSwatches();
     applyVariant();
     $('swatches').querySelector('[aria-checked=true]').focus();
+  });
+
+  $('zlist').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-z]');
+    if (b) setSize(+b.dataset.z);
+  });
+  $('zlist').addEventListener('keydown', (e) => {
+    const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!k || !current.sizes) return;
+    e.preventDefault();
+    setSize((size + k + current.sizes.length) % current.sizes.length);
   });
 
   $('dimsBtn').addEventListener('click', () => {

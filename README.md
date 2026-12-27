@@ -7,6 +7,7 @@ Web'de kamera ile odaya mobilya yerleştirme demosu. Google'ın `<model-viewer>`
 Bütün dosyalar kök dizinde:
 
 - `index.html`: sayfanın tamamı (model-viewer 4.4.0 ve karekod kütüphanesi jsDelivr'den sabit sürümle yükleniyor)
+- `hali-120.glb`, `hali-160.glb`, `hali-200.glb`: örnek halının üç ebadı
 - `kahve.glb`, `kanepe.glb`, `berjer.glb`, `bitki.glb`, `lamba.glb`: 3D modeller
 - `<ürün>.webp` ve `<ürün>-poster.webp`: ürün kartı görselleri ve yükleme sırasında gösterilen posterler
 
@@ -39,8 +40,15 @@ Bilgisayarda bakmak için `python3 -m http.server 8080` yeterli. 3D görünüm �
 
 `index.html` içindeki `PRODUCTS` dizisine bir satır ekle ve `<id>.glb`, `<id>.webp`, `<id>-poster.webp` dosyalarını kök dizine koy. Renk seçenekleri için GLB'de `KHR_materials_variants` varyantları olmalı; dizideki varyant adları GLB'dekilerle aynı olmalı. Modeller metre ölçeğinde olmalı, AR'da gerçek boyut buna göre hesaplanıyor.
 
+### Halı gibi düz ürünler
+
+3D üretim servisi gerekmez: tam tepeden çekilmiş fotoğraf, 1 cm kalınlığında gerçek ölçülü bir levhaya kaplanır. `PRODUCTS` satırında `flat: true` en/boy/kalınlık etiketlerini, `sizes` ebat seçimini açar; her ebadın kendi GLB dosyası vardır.
+
+LiDAR'lı iPhone Pro'larda halının eşya altında kalan kısmı gizlenir. Diğer telefonlarda halı eşyaların üstünde görünür, bu yüzden boş zeminde denemek gerekir.
+
 ## Lisanslar
 
+- Halı (`hali-*.glb`) ve deseni bu demo için sıfırdan oluşturuldu.
 - Kahve köşesi (`kahve.glb`) bu demo için sıfırdan oluşturuldu; renk seçenekleri `KHR_materials_variants` ile modelin içinde (Beyaz, Adaçayı, Antrasit).
 - Diğer 3D modeller [Khronos glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets) setinden alındı. Kanepe (GlamVelvetSofa) ve lamba (IridescenceLamp) © Wayfair LLC, CC BY 4.0. Berjer (SheenChair) © Wayfair LLC, CC0. Bitki (DiffuseTransmissionPlant) © Darmstadt Graphics Group, CC BY 4.0. Demo için modellerdeki ışıklar kaldırıldı, dokular JPEG'e çevrilip küçültüldü.
 - `<model-viewer>` Apache 2.0, `qrcode-generator` MIT lisanslıdır.
